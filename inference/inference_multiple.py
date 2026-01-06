@@ -6,7 +6,7 @@ from tqdm import tqdm
 
 from llm_api import get_llm_response
 from code_exec import get_exec_client, extract_code, exec_code
-from prompt_format import PROMPT_FORMAT_SINGLE, PROMPT_DF_RCT_FORMAT , PROMPT_NO_DF_RCT_FORMAT
+from prompt_format_origin import PROMPT_FORMAT_SINGLE, PROMPT_DF_RCT_FORMAT , PROMPT_NO_DF_RCT_FORMAT
 
 
 def gen_file_content(input_file):
@@ -29,8 +29,8 @@ def gen_file_content(input_file):
 
 
 def gen_solution(opt):
-    dataset_path = os.path.abspath(f'../data/{opt.dataset}')
-    with open(f'{dataset_path}/dataset.json', 'r') as fp:
+    dataset_path = os.path.abspath(f'../data/{opt.dataset}')#data/all_data_912_v0.1
+    with open(f'{dataset_path}/spread_sheet_test_set_50.json', 'r') as fp:
         dataset = json.load(fp)
     
     # check if output file folder exists
@@ -47,8 +47,12 @@ def gen_solution(opt):
 
     # create code execution client
     client = get_exec_client(opt.code_exec_url, opt.conv_id)
-        
-    for data in tqdm(dataset):
+    # ✅ 从 start_idx 开始处理
+    total_len = len(dataset)
+    print(f"Total {total_len} samples, start from index {opt.start_idx}")
+    for i, data in enumerate(tqdm(dataset)):
+        if i < opt.start_idx:
+            continue  # 跳过前面的数据
         file_name = f"1_{data['spreadsheet_path'].lstrip('spreadsheet/')}_input.xlsx"
         input_path = f"/mnt/data/{data['spreadsheet_path']}/{file_name}"
         output_path = f"/mnt/data/outputs/multi_{opt.setting}_{opt.model}/{file_name.rstrip(f'_input.xlsx')}_output.xlsx"
@@ -107,7 +111,7 @@ def gen_solution(opt):
             'conversation': messages,
             'solution': extract_code(response)
         }
-        with open(f'outputs/conv_multi_{opt.setting}_{opt.model}.jsonl', 'a+') as fp:
+        with open(f'{dataset_path}/outputs/conv_multi_{opt.setting}_{opt.model}.jsonl', 'a+') as fp:
             fp.write(json.dumps(conv_result, ensure_ascii=False) + '\n')
 
 
@@ -137,7 +141,8 @@ def parse_option():
     parser.add_argument('--conv_id', type=str, default="EVAL", help='code execution conversation id')
     parser.add_argument('--max_turn_num', type=int, default=5, help='max turn number of conversation')
     parser.add_argument('--row', type=int, default=5, help='the number of rows provided in the prompt')
-    
+    parser.add_argument('--start_idx', type=int, default=0, help='start index of dataset for resuming')
+
     opt = parser.parse_args()
 
     return opt
@@ -149,3 +154,5 @@ if __name__ == '__main__':
 
     gen_solution(opt)
     run_solution(opt)
+
+

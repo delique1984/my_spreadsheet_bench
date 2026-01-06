@@ -203,7 +203,7 @@ def parse_option():
 
 def evaluation(opt):
     dataset_path = os.path.abspath(f'../data/{opt.dataset}')
-    with open(f'{dataset_path}/dataset.json', 'r') as fp:
+    with open(f'{dataset_path}/spread_sheet_test_set_50.json', 'r') as fp:
         dataset = json.load(fp)
 
     eval_results = []
@@ -211,8 +211,8 @@ def evaluation(opt):
         test_case_results = []
         for test_case_idx in range(3):
             gt_path = f"{dataset_path}/spreadsheet/{data['id']}/{test_case_idx + 1}_{data['id']}_answer.xlsx"
-            proc_path = f"{dataset_path}/spreadsheet/{data['id']}/{test_case_idx + 1}_{data['id']}_input.xlsx"
-            # proc_path = f"{dataset_path}/outputs/{opt.setting}_{opt.model}/{test_case_idx + 1}_{data['id']}_output.xlsx"
+            #proc_path = f"{dataset_path}/spreadsheet/{data['id']}/{test_case_idx + 1}_{data['id']}_input.xlsx"
+            proc_path = f"{dataset_path}/outputs/{opt.setting}_{opt.model}/{test_case_idx + 1}_{data['id']}_output.xlsx"
             try:
                 result, _ = compare_workbooks(gt_path, proc_path, data['instruction_type'], data['answer_position'])
             except:
@@ -228,7 +228,7 @@ def evaluation(opt):
             'hard_restriction': hard_restriction,
         })
     
-    with open(f'../outputs/eval_{opt.setting}_{opt.model}.json', 'w') as fp:
+    with open(f'{dataset_path}//outputs/eval_{opt.setting}_{opt.model}.json', 'w') as fp:
         json.dump(eval_results, fp, indent=4)
 
 

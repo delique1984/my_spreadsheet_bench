@@ -1,15 +1,17 @@
 FROM quay.io/jupyter/datascience-notebook:2023-10-20
 
-# install the kernel gateway
+# ===== 设置国内镜像加速 =====
+RUN pip config set global.index-url https://pypi.tuna.tsinghua.edu.cn/simple
+
+# ===== 依赖安装（逐步执行，防止超时）=====
+RUN pip install -U pip setuptools wheel
 RUN pip install jupyter_kernel_gateway
 RUN pip install langchain google-api-python-client
-RUN pip install boilerpy3
-RUN pip install pandas datasets sympy
-RUN pip install transformers[torch]
+RUN pip install boilerpy3 pandas datasets sympy
 RUN pip install scikit-learn matplotlib seaborn
-RUN pip install torch --index-url https://download.pytorch.org/whl/cpu
-# run kernel gateway on container start, not notebook server
+
+RUN pip install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cpu
+RUN pip install transformers
+# ===== 端口与启动命令 =====
 EXPOSE 8888
 CMD ["jupyter", "kernelgateway", "--KernelGatewayApp.ip=0.0.0.0", "--KernelGatewayApp.port=8888"]
-# docker build -t xingyaoww/codeact-executor -f Dockerfile.executor .
-# docker push xingyaoww/codeact-executor
